@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZEROX FF STYLES - Admin Panel</title>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-color: #0d0f12;
+            --card-bg: #161b22;
+            --text-color: #ffffff;
+            --sub-text: #a0a0a0;
+            --accent-color: #ffcc00;
+            --accent-hover: #e6b800;
+            --card-border: #30363d;
+            --danger-color: #ff4d4d;
+        }
+
+        [data-theme="light"] {
+            --bg-color: #f4f6f9;
+            --card-bg: #ffffff;
+            --text-color: #111111;
+            --sub-text: #555555;
+            --accent-color: #ffcc00;
+            --accent-hover: #e6b800;
+            --card-border: #e1e4e8;
+            --danger-color: #dc3545;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; transition: background-color 0.3s, color 0.3s; }
+        body { background-color: var(--bg-color); color: var(--text-color); display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding-bottom: 50px; }
+
+        header { width: 100%; max-width: 600px; display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; background-color: var(--card-bg); border-bottom: 1px solid var(--card-border); position: sticky; top: 0; z-index: 100; }
+        .brand h1 { font-size: 1.1rem; font-weight: bold; color: var(--accent-color); }
+        .header-actions { display: flex; gap: 15px; align-items: center; }
+        .icon-btn { background: transparent; border: none; color: var(--text-color); font-size: 1.3rem; cursor: pointer; }
+
+        .container { width: 100%; max-width: 600px; padding: 15px; display: flex; flex-direction: column; gap: 20px; }
+
+        .menu-drawer { position: fixed; top: 70px; right: 15px; background-color: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px; box-shadow: 0 5px 20px rgba(0,0,0,0.4); width: 260px; display: none; flex-direction: column; z-index: 1000; overflow: hidden; }
+        .menu-drawer button { background: transparent; border: none; color: var(--text-color); padding: 12px 15px; text-align: left; font-size: 0.95rem; cursor: pointer; border-bottom: 1px solid var(--card-border); display: flex; align-items: center; gap: 10px; }
+        .menu-drawer button:hover { background-color: rgba(255, 204, 0, 0.1); color: var(--accent-color); }
+
+        .admin-card { background-color: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 15px; }
+        .admin-card h2 { font-size: 1.1rem; color: var(--accent-color); border-bottom: 2px solid var(--card-border); padding-bottom: 8px; }
+
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-group label { font-size: 0.85rem; color: var(--sub-text); font-weight: 600; }
+        .form-control { width: 100%; padding: 10px 12px; background-color: var(--bg-color); border: 1px solid var(--card-border); color: var(--text-color); border-radius: 6px; font-size: 0.95rem; }
+        textarea.form-control { resize: vertical; min-height: 80px; }
+        .form-control:focus { border-color: var(--accent-color); outline: none; }
+
+        .time-inputs-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+        .time-inputs-row input { text-align: center; padding: 8px 4px; font-size: 0.85rem; }
+
+        .file-upload-box { display: flex; flex-direction: column; gap: 8px; }
+        .preview-thumb { width: 70px; height: 70px; border-radius: 8px; object-fit: cover; border: 1px solid var(--card-border); display: none; margin-top: 5px; }
+
+        .btn { padding: 12px; background-color: var(--accent-color); color: #000; font-weight: bold; border: none; border-radius: 6px; cursor: pointer; text-transform: uppercase; font-size: 0.9rem; }
+        .btn:hover { background-color: var(--accent-hover); }
+        .btn-danger { background-color: var(--danger-color); color: #fff; }
+
+        .dynamic-btn-row { display: flex; gap: 8px; margin-bottom: 8px; }
+        .category-group-box { display: flex; flex-direction: column; gap: 8px; background: var(--bg-color); border: 1px solid var(--card-border); border-radius: 8px; padding: 12px; }
+        .category-group-title { font-size: 0.95rem; font-weight: bold; color: var(--accent-color); border-bottom: 1px dashed var(--card-border); padding-bottom: 4px; text-transform: uppercase; display: flex; justify-content: space-between; }
+        .pack-item-admin { display: flex; justify-content: space-between; align-items: center; background: var(--card-bg); padding: 10px; border-radius: 6px; border: 1px solid var(--card-border); }
+
+        .toast { position: fixed; bottom: 20px; background: var(--accent-color); color: #000; padding: 10px 20px; border-radius: 20px; font-weight: bold; display: none; z-index: 2000; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand"><h1>ADMIN PANEL</h1></div>
+        <div class="header-actions">
+            <button class="icon-btn" id="themeToggle"><i class="fa-solid fa-moon"></i></button>
+            <button class="icon-btn" id="menuToggle"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+        </div>
+    </header>
+
+    <div class="menu-drawer" id="menuDrawer">
+        <button onclick="scrollToSection('categorySection')"><i class="fa-solid fa-folder-plus"></i> ক্যাটাগরি ম্যানেজ</button>
+        <button onclick="scrollToSection('bypassKeySection')"><i class="fa-solid fa-key"></i> অ্যাড-ফ্রি কি ম্যানেজ</button>
+        <button onclick="scrollToSection('bannerSection')"><i class="fa-solid fa-image"></i> ব্যানার সেটিংস</button>
+        <button onclick="scrollToSection('noticeSection')"><i class="fa-solid fa-bullhorn"></i> নোটিশ পপআপ সেটিংস</button>
+        <button onclick="scrollToSection('socialSection')"><i class="fa-solid fa-share-nodes"></i> সোশ্যাল লিংক</button>
+        <button onclick="scrollToSection('createPackSection')"><i class="fa-solid fa-plus-circle"></i> নতুন প্যাক তৈরি</button>
+        <button onclick="scrollToSection('managePackSection')"><i class="fa-solid fa-list"></i> প্যাক লিস্ট ও এডিট/ডিলিট</button>
+    </div>
+
+    <div class="container">
+
+        <!-- 1. Category Manager Section -->
+        <div class="admin-card" id="categorySection">
+            <h2>ক্যাটাগরি ম্যানেজমেন্ট</h2>
+            <div class="form-group">
+                <label>নতুন ক্যাটাগরির নাম (Category Name)</label>
+                <input type="text" class="form-control" id="catNameInput" placeholder="যেমন: Headshot Config, Sensi Packs">
+            </div>
+            <button class="btn" onclick="saveCategory()">ক্যাটাগরি যোগ করুন</button>
+            <div id="adminCatList" style="display: flex; flex-direction: column; gap: 8px; margin-top: 5px;"></div>
+        </div>
+
+        <!-- 2. Ad-Free Bypass Key Manager Section (UPDATED WITH YEARS, DAYS, HOURS, MINS, SECS) -->
+        <div class="admin-card" id="bypassKeySection">
+            <h2 id="keyFormHeading">🔑 অ্যাড-ফ্রি সিক্রেট কি ম্যানেজমেন্ট</h2>
+            <input type="hidden" id="editKeyOriginalCode" value="">
+
+            <div class="form-group">
+                <label>সিক্রেট কি (Secret Key Name)</label>
+                <input type="text" class="form-control" id="genSecretCode" placeholder="যেমন: ZEROX_VIP_101">
+            </div>
+            <div class="form-group">
+                <label>সর্বোচ্চ কতবার ব্যবহার করা যাবে (Max Uses)</label>
+                <input type="number" class="form-control" id="genMaxUses" placeholder="যেমন: 5 (৫ বার)">
+            </div>
+            
+            <div class="form-group">
+                <label>মেয়াদ সেট করুন (ফাঁকা রাখলে ০ ধরা হবে)</label>
+                <div class="time-inputs-row">
+                    <input type="number" class="form-control" id="genYears" placeholder="বছর" min="0">
+                    <input type="number" class="form-control" id="genDays" placeholder="দিন" min="0">
+                    <input type="number" class="form-control" id="genHours" placeholder="ঘণ্টা" min="0">
+                    <input type="number" class="form-control" id="genMinutes" placeholder="মিনিট" min="0">
+                    <input type="number" class="form-control" id="genSeconds" placeholder="সেকেন্ড" min="0">
+                </div>
+            </div>
+
+            <button class="btn" id="saveKeyBtn" onclick="saveOrUpdateBypassCode()">নতুন কি (Key) তৈরি করুন</button>
+            <button class="btn btn-danger" id="cancelKeyEditBtn" style="display:none; margin-top:5px;" onclick="resetKeyForm()">এডিট বাতিল করুন</button>
+            
+            <div id="adminCodeList" style="display: flex; flex-direction: column; gap: 8px; margin-top: 10px;"></div>
+        </div>
+
+        <!-- 3. Banner Settings Section -->
+        <div class="admin-card" id="bannerSection">
+            <h2>ব্যানার সেটিংস</h2>
+            <div class="form-group">
+                <label>ব্যানার স্ট্যাটাস</label>
+                <select class="form-control" id="bannerEnabled">
+                    <option value="true">Enable (সক্রিয়)</option>
+                    <option value="false">Disable (বন্ধ)</option>
+                </select>
+            </div>
+            <div class="form-group file-upload-box">
+                <label>ব্যানার ইমেজ (গ্যালারি থেকে সিলেক্ট করুন অথবা নিচে লিংক দিন)</label>
+                <input type="file" class="form-control" accept="image/*" onchange="uploadImage(this, 'bannerImageUrl', 'bannerPreview')">
+                <input type="text" class="form-control" id="bannerImageUrl" placeholder="অথবা সরাসরি ডিরেক্ট ইমেজ লিংক দিন (https://...)" style="margin-top: 5px;" oninput="updatePreviewFromInput(this.value, 'bannerPreview')">
+                <img id="bannerPreview" class="preview-thumb" alt="Preview">
+            </div>
+            <div class="form-group">
+                <label>ক্লিক করলে যে লিংকে যাবে</label>
+                <input type="text" class="form-control" id="bannerTargetUrl" placeholder="https://...">
+            </div>
+            <button class="btn" onclick="saveBanner()">ব্যানার আপডেট করুন</button>
+        </div>
+
+        <!-- 4. Notice Popup Settings Section -->
+        <div class="admin-card" id="noticeSection">
+            <h2>নোটিশ পপআপ সেটিংস</h2>
+            <div class="form-group">
+                <label>নোটিশ স্ট্যাটাস</label>
+                <select class="form-control" id="noticeEnabled">
+                    <option value="true">Enable (সক্রিয়)</option>
+                    <option value="false">Disable (বন্ধ)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>নোটিশের শিরোনাম (Title)</label>
+                <input type="text" class="form-control" id="noticeTitle" placeholder="যেমন: জরুরি নোটিশ / আপডেট">
+            </div>
+            <div class="form-group">
+                <label>নোটিশের বিস্তারিত টেক্সট (Text)</label>
+                <textarea class="form-control" id="noticeText" placeholder="আমাদের সব নতুন আপডেট ও পাসওয়ার্ড ফাইল টেলিগ্রামে দেওয়া হয়। এখনই জয়েন করুন!"></textarea>
+            </div>
+            <div class="form-group">
+                <label>নোটিশের টেলিগ্রাম বাটন লিংক (Telegram Link)</label>
+                <input type="text" class="form-control" id="noticeTelegramLink" placeholder="https://t.me/your_channel">
+            </div>
+            <button class="btn" onclick="saveNotice()">নোটিশ আপডেট করুন</button>
+        </div>
+
+        <!-- 5. Social Links Section -->
+        <div class="admin-card" id="socialSection">
+            <h2>সোশ্যাল মিডিয়া লিংক</h2>
+            <div class="form-group">
+                <label>টেলিগ্রাম লিংক</label>
+                <input type="text" class="form-control" id="socialTelegram" placeholder="https://t.me/...">
+            </div>
+            <div class="form-group">
+                <label>ইউটিউব লিংক</label>
+                <input type="text" class="form-control" id="socialYoutube" placeholder="https://youtube.com/...">
+            </div>
+            <div class="form-group">
+                <label>টিকটক লিংক</label>
+                <input type="text" class="form-control" id="socialTiktok" placeholder="https://tiktok.com/...">
+            </div>
+            <button class="btn" onclick="saveSocials()">সোশ্যাল লিংক সেভ করুন</button>
+        </div>
+
+        <!-- 6. Create / Edit Pack Section -->
+        <div class="admin-card" id="createPackSection">
+            <h2 id="packFormHeading">নতুন প্যাক তৈরি করুন</h2>
+            <input type="hidden" id="editPackId" value="">
+            
+            <div class="form-group">
+                <label>ক্যাটাগরি সিলেক্ট করুন</label>
+                <select class="form-control" id="packCategorySelect">
+                    <option value="">প্রথমে ক্যাটাগরি তৈরি করুন</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>প্যাক স্ট্যাটাস (Normal / Updated / Upcoming)</label>
+                <select class="form-control" id="packStatusSelect">
+                    <option value="normal">Normal (সাধারণ)</option>
+                    <option value="updated">Updated (আপডেটেড - নিয়োন অ্যানিমেশন)</option>
+                    <option value="upcoming">Upcoming (আপকামিং - লকড)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>প্যাকের নাম (Title)</label>
+                <input type="text" class="form-control" id="packName" placeholder="যেমন: 200+ PREMIUM SENSI">
+            </div>
+            <div class="form-group">
+                <label>পাসওয়ার্ড</label>
+                <input type="text" class="form-control" id="packPassword" placeholder="NO বা পাসওয়ার্ড দিন">
+            </div>
+            <div class="form-group file-upload-box">
+                <label>প্যাকের ছবি (গ্যালারি থেকে সিলেক্ট করুন অথবা নিচে লিংক দিন)</label>
+                <input type="file" class="form-control" accept="image/*" onchange="uploadImage(this, 'packImage', 'packPreview')">
+                <input type="text" class="form-control" id="packImage" placeholder="অথবা সরাসরি ডিরেক্ট ইমেজ লিংক দিন (https://...)" style="margin-top: 5px;" oninput="updatePreviewFromInput(this.value, 'packPreview')">
+                <img id="packPreview" class="preview-thumb" alt="Preview">
+            </div>
+            <div class="form-group">
+                <label>ইউটিউব ভিডিও লিংক (Optional)</label>
+                <input type="text" class="form-control" id="packVideo" placeholder="https://youtube.com/watch?v=...">
+            </div>
+
+            <div class="form-group">
+                <label>ডাইনামিক বাটনসমূহ (আনলিমিটেড)</label>
+                <div id="dynamicButtonsContainer"></div>
+                <button class="btn" type="button" style="background: #30363d; color: var(--text-color); margin-top: 5px;" onclick="addDynamicButtonInput()">+ বাটন যোগ করুন</button>
+            </div>
+
+            <button class="btn" style="margin-top: 10px;" id="savePackBtn" onclick="saveOrUpdatePack()">প্যাক পাবলিশ করুন</button>
+            <button class="btn btn-danger" id="cancelEditBtn" style="display:none; margin-top:5px;" onclick="resetPackForm()">এডিট বাতিল করুন</button>
+        </div>
+
+        <!-- 7. Manage / Delete Packs Section (Grouped by Category) -->
+        <div class="admin-card" id="managePackSection">
+            <h2>সকল প্যাক ম্যানেজ করুন (Category Wise)</h2>
+            <div id="adminPackList" style="display: flex; flex-direction: column; gap: 15px;">
+                <p style="color: var(--sub-text);">লোড হচ্ছে...</p>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="toast" id="toast">সফলভাবে সেভ হয়েছে!</div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, set, push, onValue, remove, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDSCkoOnMCODgKZeeMvvVt7aEw5Y96PKgw",
+            authDomain: "riyadpanelshop.firebaseapp.com",
+            databaseURL: "https://riyadpanelshop-default-rtdb.firebaseio.com",
+            projectId: "riyadpanelshop",
+            storageBucket: "riyadpanelshop.firebasestorage.app",
+            messagingSenderId: "397220214994",
+            appId: "1:397220214994:web:ae1dc962b5cf652482150b",
+            measurementId: "G-T9D5RWC86E"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        const themeBtn = document.getElementById('themeToggle');
+        themeBtn.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            themeBtn.innerHTML = newTheme === 'dark' ? '<i class="fa-solid fa-moon"></i>' : '<i class="fa-solid fa-sun"></i>';
+        });
+
+        const menuToggle = document.getElementById('menuToggle');
+        const menuDrawer = document.getElementById('menuDrawer');
+        menuToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            menuDrawer.style.display = menuDrawer.style.display === 'flex' ? 'none' : 'flex';
+        });
+        window.addEventListener('click', () => { menuDrawer.style.display = 'none'; });
+
+        window.scrollToSection = function(sectionId) {
+            document.getElementById(sectionId).scrollIntoView({ behavior: 'smooth' });
+            menuDrawer.style.display = 'none';
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.style.display = 'block';
+            setTimeout(() => toast.style.display = 'none', 2000);
+        }
+
+        window.updatePreviewFromInput = function(url, previewImgId) {
+            const preview = document.getElementById(previewImgId);
+            if(url.trim()) {
+                preview.src = url.trim();
+                preview.style.display = 'block';
+            } else {
+                preview.style.display = 'none';
+            }
+        }
+
+        window.uploadImage = function(input, targetUrlId, previewImgId) {
+            const file = input.files[0];
+            if (!file) return;
+
+            const preview = document.getElementById(previewImgId);
+            preview.src = URL.createObjectURL(file);
+            preview.style.display = 'block';
+
+            showToast("ছবি আপলোড হচ্ছে, অপেক্ষা করুন...");
+
+            const formData = new FormData();
+            formData.append("image", file);
+
+            fetch("https://api.imgbb.com/1/upload?key=6d207e0bde27339d67566276d4999a4e", {
+                method: "POST",
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data.success) {
+                    document.getElementById(targetUrlId).value = data.data.url;
+                    showToast("ছবি সফলভাবে আপলোড হয়েছে!");
+                } else {
+                    alert("ছবি আপলোড ব্যর্থ হয়েছে! আবার চেষ্টা করুন।");
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert("নেটওয়ার্ক সমস্যা! ছবি আপলোড করা যায়নি।");
+            });
+        }
+
+        // ক্যাটাগরি ম্যানেজমেন্ট
+        window.saveCategory = function() {
+            const name = document.getElementById('catNameInput').value.trim();
+            if(!name) { alert("দয়া করে ক্যাটাগরির নাম দিন!"); return; }
+            const newRef = push(ref(db, 'categories'));
+            set(newRef, { name, uses: 0, createdAt: Date.now() }).then(() => {
+                document.getElementById('catNameInput').value = '';
+                showToast("ক্যাটাগরি সফলভাবে যোগ হয়েছে!");
+            });
+        }
+
+        let globalCategories = {};
+        let cachedPacks = {};
+        let cachedKeys = {};
+
+        onValue(ref(db, 'categories'), (snapshot) => {
+            const list = document.getElementById('adminCatList');
+            const select = document.getElementById('packCategorySelect');
+            list.innerHTML = '';
+            select.innerHTML = '';
+            globalCategories = snapshot.val() || {};
+
+            if(Object.keys(globalCategories).length === 0) {
+                select.innerHTML = '<option value="">প্রথমে ক্যাটাগরি তৈরি করুন</option>';
+                list.innerHTML = '<p style="color: var(--sub-text); font-size: 0.85rem;">কোনো ক্যাটাগরি নেই।</p>';
+                return;
+            }
+
+            Object.keys(globalCategories).forEach(key => {
+                const cat = globalCategories[key];
+                list.innerHTML += `
+                    <div class="pack-item-admin">
+                        <div>
+                            <span style="font-weight: bold; font-size: 0.9rem;">${cat.name}</span><br>
+                            <span style="font-size: 0.75rem; color: var(--accent-color);">Total Uses: ${cat.uses || 0}</span>
+                        </div>
+                        <button class="btn btn-danger" style="padding: 4px 10px; font-size: 0.75rem;" onclick="deleteCategory('${key}')"><i class="fa-solid fa-trash"></i> ডিলিট</button>
+                    </div>
+                `;
+                select.innerHTML += `<option value="${cat.name}">${cat.name}</option>`;
+            });
+            renderGroupedAdminPacks();
+        });
+
+        window.deleteCategory = function(key) {
+            if(confirm("আপনি কি এই ক্যাটাগরি ডিলিট করতে চান?")) {
+                remove(ref(db, `categories/${key}`)).then(() => showToast("ক্যাটাগরি ডিলিট করা হয়েছে!"));
+            }
+        }
+
+        // অ্যাড-ফ্রি কি (Key) তৈরি ও আপডেট করার ফাংশন (বছর, দিন, ঘণ্টা, মিনিট, সেকেন্ড সহ)
+        window.saveOrUpdateBypassCode = function() {
+            const code = document.getElementById('genSecretCode').value.trim();
+            const originalCode = document.getElementById('editKeyOriginalCode').value.trim();
+            const maxUses = parseInt(document.getElementById('genMaxUses').value) || 1;
+            
+            // ফাঁকা বা খালি ইনপুটগুলোর জন্য 0 ধরা হবে
+            const years = parseInt(document.getElementById('genYears').value) || 0;
+            const days = parseInt(document.getElementById('genDays').value) || 0;
+            const hours = parseInt(document.getElementById('genHours').value) || 0;
+            const minutes = parseInt(document.getElementById('genMinutes').value) || 0;
+            const seconds = parseInt(document.getElementById('genSeconds').value) || 0;
+
+            if(!code) { alert("দয়া করে সিক্রেট কি (Key) নাম দিন!"); return; }
+
+            const keyData = {
+                code: code,
+                maxUses: maxUses,
+                years: years,
+                days: days,
+                hours: hours,
+                minutes: minutes,
+                seconds: seconds,
+                createdAt: Date.now()
+            };
+
+            if(originalCode && originalCode !== code) {
+                remove(ref(db, `adBypassCodes/${originalCode}`)).then(() => {
+                    set(ref(db, `adBypassCodes/${code}`), keyData).then(() => {
+                        showToast("কি (Key) সফলভাবে আপডেট হয়েছে!");
+                        resetKeyForm();
+                    });
+                });
+            } else {
+                update(ref(db, `adBypassCodes/${code}`), keyData).then(() => {
+                    showToast(originalCode ? "কি (Key) আপডেট সফল হয়েছে!" : "নতুন কি (Key) তৈরি হয়েছে!");
+                    resetKeyForm();
+                });
+            }
+        };
+
+        window.resetKeyForm = function() {
+            document.getElementById('editKeyOriginalCode').value = '';
+            document.getElementById('genSecretCode').value = '';
+            document.getElementById('genMaxUses').value = '';
+            document.getElementById('genYears').value = '';
+            document.getElementById('genDays').value = '';
+            document.getElementById('genHours').value = '';
+            document.getElementById('genMinutes').value = '';
+            document.getElementById('genSeconds').value = '';
+            document.getElementById('keyFormHeading').innerText = "🔑 অ্যাড-ফ্রি সিক্রেট কি ম্যানেজমেন্ট";
+            document.getElementById('saveKeyBtn').innerText = "নতুন কি (Key) তৈরি করুন";
+            document.getElementById('cancelKeyEditBtn').style.display = 'none';
+            document.getElementById('genSecretCode').disabled = false;
+        }
+
+        window.editKey = function(codeKey) {
+            const item = cachedKeys[codeKey];
+            if(!item) return;
+
+            document.getElementById('editKeyOriginalCode').value = codeKey;
+            document.getElementById('genSecretCode').value = item.code;
+            document.getElementById('genSecretCode').disabled = true;
+            document.getElementById('genMaxUses').value = item.maxUses || 1;
+            document.getElementById('genYears').value = item.years || '';
+            document.getElementById('genDays').value = item.days || '';
+            document.getElementById('genHours').value = item.hours || '';
+            document.getElementById('genMinutes').value = item.minutes || '';
+            document.getElementById('genSeconds').value = item.seconds || '';
+
+            document.getElementById('keyFormHeading').innerText = "🔑 কি (Key) এডিট করুন";
+            document.getElementById('saveKeyBtn').innerText = "কি (Key) আপডেট করুন";
+            document.getElementById('cancelKeyEditBtn').style.display = 'block';
+
+            scrollToSection('bypassKeySection');
+        }
+
+        // কি (Key) লিস্ট ফায়ারবেস থেকে লোড ও ডিলিট
+        onValue(ref(db, 'adBypassCodes'), (snapshot) => {
+            const listContainer = document.getElementById('adminCodeList');
+            listContainer.innerHTML = '';
+            cachedKeys = snapshot.val() || {};
+
+            if(Object.keys(cachedKeys).length === 0) {
+                listContainer.innerHTML = '<p style="color: var(--sub-text); font-size: 0.85rem;">কোনো কি তৈরি করা হয়নি।</p>';
+                return;
+            }
+
+            Object.keys(cachedKeys).forEach(codeKey => {
+                const item = cachedKeys[codeKey];
+                listContainer.innerHTML += `
+                    <div class="pack-item-admin">
+                        <div>
+                            <span style="font-weight: bold; color: var(--accent-color);">${item.code}</span><br>
+                            <span style="font-size: 0.75rem; color: var(--sub-text);">Max: ${item.maxUses} | Used: ${item.uses || 0} | Time: ${item.years || 0}y ${item.days || 0}d ${item.hours || 0}h ${item.minutes || 0}m ${item.seconds || 0}s</span>
+                        </div>
+                        <div style="display:flex; gap:6px;">
+                            <button class="btn" style="padding: 5px 10px; font-size: 0.75rem; background:#00f2fe; color:#000;" onclick="editKey('${codeKey}')">এডিট</button>
+                            <button class="btn btn-danger" style="padding: 5px 10px; font-size: 0.75rem;" onclick="deleteCode('${codeKey}')"><i class="fa-solid fa-trash"></i> ডিলিট</button>
+                        </div>
+                    </div>
+                `;
+            });
+        });
+
+        window.deleteCode = function(codeKey) {
+            if(confirm("আপনি কি এই কি ডিলিট করতে চান?")) {
+                remove(ref(db, `adBypassCodes/${codeKey}`)).then(() => showToast("কি ডিলিট করা হয়েছে!"));
+            }
+        }
+
+        // ব্যানার, নোটিশ ও সোশ্যাল সেটিংস
+        onValue(ref(db, 'banner'), (snapshot) => {
+            const data = snapshot.val();
+            if(data) {
+                document.getElementById('bannerEnabled').value = data.enabled ? "true" : "false";
+                document.getElementById('bannerImageUrl').value = data.imageUrl || '';
+                if(data.imageUrl) {
+                    const prev = document.getElementById('bannerPreview');
+                    prev.src = data.imageUrl;
+                    prev.style.display = 'block';
+                }
+                document.getElementById('bannerTargetUrl').value = data.targetUrl || '';
+            }
+        });
+
+        onValue(ref(db, 'notice'), (snapshot) => {
+            const data = snapshot.val();
+            if(data) {
+                document.getElementById('noticeEnabled').value = data.enabled ? "true" : "false";
+                document.getElementById('noticeTitle').value = data.title || '';
+                document.getElementById('noticeText').value = data.text || '';
+                document.getElementById('noticeTelegramLink').value = data.telegramLink || '';
+            }
+        });
+
+        onValue(ref(db, 'socials'), (snapshot) => {
+            const data = snapshot.val();
+            if(data) {
+                document.getElementById('socialTelegram').value = data.telegram || '';
+                document.getElementById('socialYoutube').value = data.youtube || '';
+                document.getElementById('socialTiktok').value = data.tiktok || '';
+            }
+        });
+
+        window.saveBanner = function() {
+            set(ref(db, 'banner'), {
+                enabled: document.getElementById('bannerEnabled').value === "true",
+                imageUrl: document.getElementById('bannerImageUrl').value,
+                targetUrl: document.getElementById('bannerTargetUrl').value
+            }).then(() => showToast("ব্যানার আপডেট সফল হয়েছে!"));
+        }
+
+        window.saveNotice = function() {
+            set(ref(db, 'notice'), {
+                enabled: document.getElementById('noticeEnabled').value === "true",
+                title: document.getElementById('noticeTitle').value,
+                text: document.getElementById('noticeText').value,
+                telegramLink: document.getElementById('noticeTelegramLink').value
+            }).then(() => showToast("নোটিশ আপডেট সফল হয়েছে!"));
+        }
+
+        window.saveSocials = function() {
+            set(ref(db, 'socials'), {
+                telegram: document.getElementById('socialTelegram').value,
+                youtube: document.getElementById('socialYoutube').value,
+                tiktok: document.getElementById('socialTiktok').value
+            }).then(() => showToast("সোশ্যাল লিংক আপডেট সফল হয়েছে!"));
+        }
+
+        // প্যাক ম্যানেজমেন্ট
+        window.addDynamicButtonInput = function(name = '', link = '') {
+            const container = document.getElementById('dynamicButtonsContainer');
+            const row = document.createElement('div');
+            row.className = 'dynamic-btn-row';
+            row.innerHTML = `
+                <input type="text" class="form-control btn-name" placeholder="বাটনের নাম (যেমন: Download)" value="${name}">
+                <input type="text" class="form-control btn-link" placeholder="বাটনের লিংক (https://...)" value="${link}">
+                <button type="button" class="btn btn-danger" style="padding: 0 12px;" onclick="this.parentElement.remove()"><i class="fa-solid fa-trash"></i></button>
+            `;
+            container.appendChild(row);
+        }
+        addDynamicButtonInput("DOWNLOAD 200+ PREMIUM SENSI", "#");
+
+        window.saveOrUpdatePack = function() {
+            const editId = document.getElementById('editPackId').value;
+            const category = document.getElementById('packCategorySelect').value;
+            const status = document.getElementById('packStatusSelect').value;
+            const name = document.getElementById('packName').value;
+            const password = document.getElementById('packPassword').value;
+            const imageUrl = document.getElementById('packImage').value;
+            const videoUrl = document.getElementById('packVideo').value;
+
+            const buttons = [];
+            document.querySelectorAll('.dynamic-btn-row').forEach(row => {
+                const bName = row.querySelector('.btn-name').value;
+                const bLink = row.querySelector('.btn-link').value;
+                if(bName && bLink) buttons.push({ name: bName, link: bLink });
+            });
+
+            if(!name) { alert("দয়া করে প্যাকের নাম দিন!"); return; }
+            if(!category) { alert("দয়া করে ক্যাটাগরি সিলেক্ট করুন!"); return; }
+
+            if(editId) {
+                update(ref(db, `packs/${editId}`), { category, status, name, password, imageUrl, videoUrl, buttons })
+                .then(() => { showToast("প্যাক আপডেট সফল হয়েছে!"); resetPackForm(); });
+            } else {
+                const newRef = push(ref(db, 'packs'));
+                set(newRef, { category, status, name, password, imageUrl, videoUrl, buttons, uses: 0, createdAt: Date.now() })
+                .then(() => { showToast("নতুন প্যাক পাবলিশ হয়েছে!"); resetPackForm(); });
+            }
+        }
+
+        window.resetPackForm = function() {
+            document.getElementById('editPackId').value = '';
+            document.getElementById('packFormHeading').innerText = "নতুন প্যাক তৈরি করুন";
+            document.getElementById('savePackBtn').innerText = "প্যাক পাবলিশ করুন";
+            document.getElementById('cancelEditBtn').style.display = 'none';
+            document.getElementById('packName').value = '';
+            document.getElementById('packPassword').value = '';
+            document.getElementById('packImage').value = '';
+            document.getElementById('packPreview').style.display = 'none';
+            document.getElementById('packVideo').value = '';
+            document.getElementById('packStatusSelect').value = 'normal';
+        }
+
+        onValue(ref(db, 'packs'), (snapshot) => {
+            cachedPacks = snapshot.val() || {};
+            renderGroupedAdminPacks();
+        });
+
+        function renderGroupedAdminPacks() {
+            const listContainer = document.getElementById('adminPackList');
+            listContainer.innerHTML = '';
+
+            if(Object.keys(cachedPacks).length === 0) {
+                listContainer.innerHTML = '<p style="color: var(--sub-text);">কোনো প্যাক নেই।</p>';
+                return;
+            }
+
+            const grouped = {};
+            Object.keys(cachedPacks).forEach(key => {
+                const pack = cachedPacks[key];
+                const cat = pack.category || 'General';
+                if(!grouped[cat]) grouped[cat] = [];
+                grouped[cat].push({ id: key, ...pack });
+            });
+
+            Object.keys(grouped).forEach(catName => {
+                const catObj = Object.values(globalCategories).find(c => c.name === catName);
+                const catTotalUses = catObj ? (catObj.uses || 0) : 0;
+
+                let boxHtml = `
+                    <div class="category-group-box">
+                        <div class="category-group-title">
+                            <span><i class="fa-solid fa-folder"></i> ${catName}</span>
+                            <span style="font-size: 0.75rem; color: var(--sub-text);">Category Uses: ${catTotalUses}</span>
+                        </div>
+                `;
+                grouped[catName].forEach(pack => {
+                    boxHtml += `
+                        <div class="pack-item-admin">
+                            <div>
+                                <span style="font-weight: bold; color: var(--text-color);">${pack.name}</span><br>
+                                <span style="font-size: 0.75rem; color: var(--accent-color);">Status: [${pack.status}] | Uses: ${pack.uses || 0}</span>
+                            </div>
+                            <div style="display:flex; gap:6px;">
+                                <button class="btn" style="padding: 5px 10px; font-size: 0.75rem; background:#00f2fe; color:#000;" onclick="editPack('${pack.id}')">এডিট</button>
+                                <button class="btn btn-danger" style="padding: 5px 10px; font-size: 0.75rem;" onclick="deletePack('${pack.id}')">ডিলিট</button>
+                            </div>
+                        </div>
+                    `;
+                });
+                boxHtml += `</div>`;
+                listContainer.innerHTML += boxHtml;
+            });
+        }
+
+        window.editPack = function(key) {
+            const pack = cachedPacks[key];
+            if(!pack) return;
+            document.getElementById('editPackId').value = key;
+            document.getElementById('packFormHeading').innerText = "প্যাক এডিট করুন";
+            document.getElementById('savePackBtn').innerText = "প্যাক আপডেট করুন";
+            document.getElementById('cancelEditBtn').style.display = 'block';
+
+            document.getElementById('packCategorySelect').value = pack.category || '';
+            document.getElementById('packStatusSelect').value = pack.status || 'normal';
+            document.getElementById('packName').value = pack.name || '';
+            document.getElementById('packPassword').value = pack.password || '';
+            document.getElementById('packImage').value = pack.imageUrl || '';
+            if(pack.imageUrl) {
+                const p = document.getElementById('packPreview'); p.src = pack.imageUrl; p.style.display = 'block';
+            }
+            document.getElementById('packVideo').value = pack.videoUrl || '';
+
+            const container = document.getElementById('dynamicButtonsContainer');
+            container.innerHTML = '';
+            if(pack.buttons && Array.isArray(pack.buttons)) {
+                pack.buttons.forEach(b => addDynamicButtonInput(b.name, b.link));
+            } else {
+                addDynamicButtonInput("DOWNLOAD NOW", "#");
+            }
+            scrollToSection('createPackSection');
+        }
+
+        window.deletePack = function(packId) {
+            if(confirm("আপনি কি নিশ্চিতভাবে এই প্যাকটি ডিলিট করতে চান?")) {
+                remove(ref(db, `packs/${packId}`)).then(() => showToast("প্যাকটি ডিলিট করা হয়েছে!"));
+            }
+        }
+    </script>
+</body>
+</html>
